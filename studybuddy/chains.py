@@ -17,7 +17,8 @@ explain_chain = explain_prompt | llm | StrOutputParser()
 # Prompt template for revision points
 points_prompt = ChatPromptTemplate.from_template(
     "Turn this explanation into 3 short and accurate revision bullet points. "
-    "Keep the meaning specific to AI and Large Language Models:\n\n{text}"
+    "Keep the meaning specific to the given topic. "
+    "Do not introduce unrelated concepts:\n\n{text}"
 )
 
 # Create the study chain
@@ -29,10 +30,20 @@ study_chain = (
     | StrOutputParser()
 )
 
+
 def make_flashcards(topic):
-    card_maker = llm.with_structured_output(FlashcardSet)
+    card_maker = llm.with_structured_output(
+        FlashcardSet,
+        method="json_mode"
+    )
+
     return card_maker.invoke(
-        f"Create exactly 5 beginner flashcards about {topic}."
+        f"Create exactly 5 beginner flashcards about {topic}. "
+        "Return a JSON object with exactly these keys: "
+        "'topic' and 'cards'. "
+        "'cards' must be a list of 5 objects. "
+        "Each object must contain exactly 'question' and 'answer'. "
+        "Do not use the key 'flashcards'."
     )
 
 
