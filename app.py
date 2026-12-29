@@ -1,8 +1,8 @@
 
 import streamlit as st
 from studybuddy.chat import chat, SYSTEM_MESSAGE
-from studybuddy.chains import study_chain, make_flashcards
-
+from studybuddy.chains import study_chain, make_flashcards, summarise_chain
+from studybuddy.loaders import load_all
 st.markdown("""
 <style>
 .stApp {
@@ -76,6 +76,9 @@ if "explanation" not in st.session_state:
 if "flashcards" not in st.session_state:
     st.session_state.flashcards = None
 
+if "document_summary" not in st.session_state:
+    st.session_state.document_summary = None
+
 # Sidebar
 st.sidebar.title("Study Tools")
 
@@ -106,6 +109,12 @@ if st.sidebar.button("Flashcards"):
             st.error(f"Flashcard generation failed: {e}")
     else:
         st.sidebar.warning("Please enter a topic.")
+if st.sidebar.button("Summarise my notes"):
+    documents = load_all("data")
+    text = "\n\n".join(doc.page_content for doc in documents)
+    st.session_state.document_summary = summarise_chain.invoke({
+        "text": text[:12000]
+    })
 # Display explanation
 if st.session_state.explanation:
     st.subheader("Topic Explanation")
@@ -118,6 +127,9 @@ if st.session_state.flashcards is not None:
     for i, card in enumerate(st.session_state.flashcards.cards, 1):
         with st.expander(f"Flashcard {i}: {card.question}"):
             st.write(card.answer)
+if st.session_state.document_summary:
+    st.subheader("Document Summary")
+    st.write(st.session_state.document_summary)
 # Chat section
 st.markdown("""
 <h2 style="text-align: center; color: #302653; margin-top: 30px;">

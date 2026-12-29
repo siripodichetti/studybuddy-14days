@@ -1,9 +1,14 @@
+
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from studybuddy.loaders import load_all
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from studybuddy.llm import get_llm
 from studybuddy.schemas import FlashcardSet, QuizSet
 
+
 llm = get_llm()
+
 
 # Prompt template
 explain_prompt = ChatPromptTemplate.from_messages([
@@ -11,8 +16,10 @@ explain_prompt = ChatPromptTemplate.from_messages([
     ("human", "Explain {topic}.")
 ])
 
+
 # Create the chain
 explain_chain = explain_prompt | llm | StrOutputParser()
+
 
 # Prompt template for revision points
 points_prompt = ChatPromptTemplate.from_template(
@@ -20,6 +27,7 @@ points_prompt = ChatPromptTemplate.from_template(
     "Keep the meaning specific to the given topic. "
     "Do not introduce unrelated concepts:\n\n{text}"
 )
+
 
 # Create the study chain
 study_chain = (
@@ -53,3 +61,13 @@ def make_quiz(topic):
         f"Create exactly 3 beginner quiz questions about {topic}. "
         "Each question must have exactly 4 options and a correct index from 0 to 3."
     )
+
+
+# Day 8: Document summarisation
+summarise_prompt = ChatPromptTemplate.from_template(
+    "Summarise the following study notes for a beginner. "
+    "Use clear and simple language. "
+    "Include the important points without adding unrelated information:\n\n{text}"
+)
+
+summarise_chain = summarise_prompt | llm | StrOutputParser()

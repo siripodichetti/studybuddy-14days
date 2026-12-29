@@ -1,0 +1,30 @@
+# Introduction to Large Language Models (LLMs)
+
+## What is an LLM?
+A Large Language Model (LLM) is an AI model trained on large amounts of text data to understand and generate human-like language.
+
+## How do LLMs work?
+LLMs learn patterns in language during training. When a user enters a prompt, the model predicts the next tokens and generates a response.
+
+## Examples of LLMs
+- GPT
+- Google Gemini
+- Meta Llama
+- Anthropic Claude
+
+## Common Applications
+- Answering questions
+- Summarising documents
+- Writing emails
+- Translating languages
+- Generating code
+- Creating study notes
+
+## Limitations
+- May generate incorrect information.
+- Can produce biased responses.
+- May misunderstand unclear prompts.
+- Require significant computing resources.
+
+## LLMs in Everyday Life
+Chatbots, coding assistants, writing tools and AI-powered search systems use LLM technology.
