@@ -1,5 +1,6 @@
 
 import streamlit as st
+from studybuddy.rag import rag_chain, retriever
 from studybuddy.chat import chat, SYSTEM_MESSAGE
 from studybuddy.chains import study_chain, make_flashcards, summarise_chain
 from studybuddy.loaders import load_all
@@ -130,6 +131,34 @@ if st.session_state.flashcards is not None:
 if st.session_state.document_summary:
     st.subheader("Document Summary")
     st.write(st.session_state.document_summary)
+
+# Ask my notes (RAG)
+st.markdown("## 📖 Ask my notes")
+
+question = st.text_input(
+    "Ask a question from your uploaded notes",
+    key="rag_question"
+)
+
+if st.button("Ask my notes"):
+    if question.strip():
+        with st.spinner("Searching your notes..."):
+            answer = rag_chain.invoke(question)
+            documents = retriever.invoke(question)
+
+        st.subheader("Answer")
+        st.write(answer)
+
+        with st.expander("View source passages"):
+            for doc in documents:
+                source = doc.metadata.get("source", "Unknown file")
+                page = doc.metadata.get("page", 0) + 1
+
+                st.caption(f"{source} — Page {page}")
+                st.write(doc.page_content)
+                st.divider()
+    else:
+        st.warning("Please enter a question.")
 # Chat section
 st.markdown("""
 <h2 style="text-align: center; color: #302653; margin-top: 30px;">

@@ -42,7 +42,11 @@ def build_index(docs, persist_directory="./chroma_db"):
     return store
 
 
-def get_retriever(store, k=4, search_type="similarity"):
+def get_retriever(k=4, search_type="similarity"):
+    from studybuddy.loaders import load_all
+
+    store = build_index(load_all("data"))
+
     return store.as_retriever(
         search_type=search_type,
         search_kwargs={"k": k}
